@@ -1,0 +1,5 @@
+<Simulation version="4.9.0">
+   <XMLScript Type="XMLScript">Simulation/newsim_nephro.xml</XMLScript>
+   <PythonScript Type="PythonScript">Simulation/newsim_nephro.py</PythonScript>
+   <Resource Type="Python">Simulation/newsim_nephroSteppables.py</Resource>
+</Simulation>

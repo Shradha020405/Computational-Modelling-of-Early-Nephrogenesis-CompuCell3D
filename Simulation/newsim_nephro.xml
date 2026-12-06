@@ -1,0 +1,270 @@
+<CompuCell3D Revision="20260214" Version="4.9.0">
+
+    <Metadata>
+        <NumberOfProcessors>1</NumberOfProcessors>
+        <DebugOutputFrequency>10</DebugOutputFrequency>
+        <MCSConversionFactor DisplayName="minute" Units="min">1.0</MCSConversionFactor>
+        <VoxelConversionFactor DisplayName="micrometer" Units="um">1</VoxelConversionFactor>
+    </Metadata>
+
+    <Potts>
+        <Dimensions x="100" y="100" z="1"/>
+        <Steps>100000</Steps>
+        <Temperature>5.0</Temperature>
+        <NeighborOrder>1</NeighborOrder>
+    </Potts>
+
+    <Plugin Name="CellType">
+        <CellType TypeId="0" TypeName="Medium"/>
+        <CellType TypeId="1" TypeName="Wall" Freeze=""/>
+        <CellType TypeId="2" TypeName="CM"/>
+        <CellType TypeId="3" TypeName="stroma"/>
+        <CellType TypeId="4" TypeName="bm" Freeze=""/>
+        <CellType TypeId="5" TypeName="npcells"/>
+    </Plugin>
+
+    <!-- Volume constraints -->
+    <Plugin Name="Volume">
+        <VolumeEnergyParameters CellType="CM"
+                                TargetVolume="8"
+                                LambdaVolume="20.0"/>
+        <VolumeEnergyParameters CellType="npcells"
+                                TargetVolume="8"
+                                LambdaVolume="20.0"/>
+        <VolumeEnergyParameters CellType="bm"
+                                TargetVolume="1"
+                                LambdaVolume="10.0"/>
+        <VolumeEnergyParameters CellType="stroma"
+                                TargetVolume="20"
+                                LambdaVolume="20.0"/>
+
+    </Plugin>
+
+    <Plugin Name="CenterOfMass"/>
+    <Plugin Name="NeighborTracker"/>
+
+    <!-- Contact energies -->
+    <Plugin Name="Contact">
+
+        <Energy Type1="Medium" Type2="Medium">10.0</Energy>
+        <Energy Type1="Medium" Type2="Wall">15.0</Energy>
+        <Energy Type1="Medium" Type2="CM">10.0</Energy>
+        <Energy Type1="Medium" Type2="npcells">10.0</Energy>
+
+        <Energy Type1="Wall" Type2="Wall">10.0</Energy>
+        <Energy Type1="Wall" Type2="CM">15.0</Energy>
+        <Energy Type1="Wall" Type2="npcells">3.0</Energy>
+
+        <Energy Type1="CM" Type2="CM">5.0</Energy>
+        <Energy Type1="CM" Type2="npcells">6.0</Energy>
+
+        <Energy Type1="npcells" Type2="npcells">2</Energy>
+
+        <Energy Type1="bm" Type2="Medium">10.0</Energy>
+        <Energy Type1="bm" Type2="Wall">5.0</Energy>
+        <Energy Type1="bm" Type2="CM">5.0</Energy>
+        <Energy Type1="bm" Type2="npcells">15.0</Energy>
+        <Energy Type1="bm" Type2="bm">10.0</Energy>
+
+        <Energy Type1="stroma" Type2="Medium">10.0</Energy>
+        <Energy Type1="stroma" Type2="CM">13.0</Energy>
+        <Energy Type1="stroma" Type2="Wall">10.0</Energy>
+        <Energy Type1="stroma" Type2="stroma">3.0</Energy>
+        <Energy Type1="stroma" Type2="bm">5.0</Energy>
+        <Energy Type1="stroma" Type2="npcells">11.0</Energy>
+
+        <NeighborOrder>2</NeighborOrder>
+    </Plugin>  <!-- End of Contact plugin -->
+
+    <Plugin Name="Chemotaxis">
+        <ChemicalField Name="WNT9B">
+            <ChemotaxisByType Type="npcells" Lambda="25"/>
+        </ChemicalField>
+
+    </Plugin>
+
+    <!-- Secretion plugin: required for Python field secretors -->
+    <Plugin Name="Secretion">
+        <Field Name="WNT1"/>
+        <Field Name="WNT4"/>
+        <Field Name="FGF8"/>
+        <Field Name="RSPO1"/>
+        <Field Name="CITED1"/>
+        <Field Name="WNT9B"/>
+    </Plugin>
+
+
+    <Steppable Type="DiffusionSolverFE">
+
+        <!-- WNT1 -->
+        <DiffusionField Name="WNT1">
+            <DiffusionData>
+                <FieldName>WNT1</FieldName>
+                <GlobalDiffusionConstant>0.1</GlobalDiffusionConstant>
+                <GlobalDecayConstant>1e-05</GlobalDecayConstant>
+
+                <DiffusionCoefficient CellType="Wall">0.1</DiffusionCoefficient>
+                <DecayCoefficient CellType="Wall">0.01</DecayCoefficient>
+                <DecayCoefficient CellType="CM">0.01</DecayCoefficient>
+                <DecayCoefficient CellType="bm">0.001</DecayCoefficient>
+            </DiffusionData>
+            <SecretionData/>
+            <BoundaryConditions>
+                <Plane Axis="X">
+                    <ConstantDerivative PlanePosition="Min" Value="0.0"/>
+                    <ConstantDerivative PlanePosition="Max" Value="0.0"/>
+                </Plane>
+                <Plane Axis="Y">
+                    <ConstantDerivative PlanePosition="Min" Value="0.0"/>
+                    <ConstantDerivative PlanePosition="Max" Value="0.0"/>
+                </Plane>
+            </BoundaryConditions>
+        </DiffusionField>
+
+        <!-- WNT4 -->
+        <DiffusionField Name="WNT4">
+            <DiffusionData>
+                <FieldName>WNT4</FieldName>
+                <GlobalDiffusionConstant>0.1</GlobalDiffusionConstant>
+                <GlobalDecayConstant>1e-05</GlobalDecayConstant>
+
+            <!--    <DiffusionCoefficient CellType="Wall">0.1</DiffusionCoefficient>
+                <DiffusionCoefficient CellType="CM">0.1</DiffusionCoefficient>
+                <DiffusionCoefficient CellType="bm">0.1</DiffusionCoefficient> -->
+                <DiffusionCoefficient CellType="npcells">0.1</DiffusionCoefficient>
+
+                <DecayCoefficient CellType="Wall">0.01</DecayCoefficient>
+                <DecayCoefficient CellType="CM">0.01</DecayCoefficient>
+                <DecayCoefficient CellType="bm">0.001</DecayCoefficient>
+                <DecayCoefficient CellType="npcells">0.01</DecayCoefficient>
+            </DiffusionData>
+            <SecretionData/>
+            <BoundaryConditions>
+                <Plane Axis="X">
+                    <ConstantDerivative PlanePosition="Min" Value="0.0"/>
+                    <ConstantDerivative PlanePosition="Max" Value="0.0"/>
+                </Plane>
+                <Plane Axis="Y">
+                    <ConstantDerivative PlanePosition="Min" Value="0.0"/>
+                    <ConstantDerivative PlanePosition="Max" Value="0.0"/>
+                </Plane>
+            </BoundaryConditions>
+        </DiffusionField>
+
+        <!-- FGF8 -->
+        <DiffusionField Name="FGF8">
+            <DiffusionData>
+                <FieldName>FGF8</FieldName>
+                <GlobalDiffusionConstant>0.1</GlobalDiffusionConstant>
+                <GlobalDecayConstant>1e-05</GlobalDecayConstant>
+
+        <!--        <DiffusionCoefficient CellType="Wall">0.1</DiffusionCoefficient>
+                <DiffusionCoefficient CellType="CM">0.1</DiffusionCoefficient>
+                <DiffusionCoefficient CellType="bm">0.1</DiffusionCoefficient> -->
+                <DiffusionCoefficient CellType="npcells">0.1</DiffusionCoefficient>
+
+                <DecayCoefficient CellType="Wall">0.01</DecayCoefficient>
+                <DecayCoefficient CellType="CM">0.01</DecayCoefficient>
+                <DecayCoefficient CellType="bm">0.001</DecayCoefficient>
+                <DecayCoefficient CellType="npcells">0.01</DecayCoefficient>
+            </DiffusionData>
+            <SecretionData/>
+            <BoundaryConditions>
+                <Plane Axis="X">
+                    <ConstantDerivative PlanePosition="Min" Value="0.0"/>
+                    <ConstantDerivative PlanePosition="Max" Value="0.0"/>
+                </Plane>
+                <Plane Axis="Y">
+                    <ConstantDerivative PlanePosition="Min" Value="0.0"/>
+                    <ConstantDerivative PlanePosition="Max" Value="0.0"/>
+                </Plane>
+            </BoundaryConditions>
+        </DiffusionField>
+
+        <!-- RSPO1 -->
+        <DiffusionField Name="RSPO1">
+            <DiffusionData>
+                <FieldName>RSPO1</FieldName>
+                <GlobalDiffusionConstant>0.1</GlobalDiffusionConstant>
+                <GlobalDecayConstant>1e-05</GlobalDecayConstant>
+
+                <DiffusionCoefficient CellType="CM">0.1</DiffusionCoefficient>
+                <DecayCoefficient CellType="Wall">0.01</DecayCoefficient>
+                <DecayCoefficient CellType="CM">0.01</DecayCoefficient>
+                <DecayCoefficient CellType="bm">0.001</DecayCoefficient>
+            </DiffusionData>
+            <SecretionData/>
+            <BoundaryConditions>
+                <Plane Axis="X">
+                    <ConstantDerivative PlanePosition="Min" Value="0.0"/>
+                    <ConstantDerivative PlanePosition="Max" Value="0.0"/>
+                </Plane>
+                <Plane Axis="Y">
+                    <ConstantDerivative PlanePosition="Min" Value="0.0"/>
+                    <ConstantDerivative PlanePosition="Max" Value="0.0"/>
+                </Plane>
+            </BoundaryConditions>
+        </DiffusionField>
+
+        <!-- CITED1 -->
+        <DiffusionField Name="CITED1">
+            <DiffusionData>
+                <FieldName>CITED1</FieldName>
+                <GlobalDiffusionConstant>0.1</GlobalDiffusionConstant>
+                <GlobalDecayConstant>1e-05</GlobalDecayConstant>
+
+                <DiffusionCoefficient CellType="CM">0.1</DiffusionCoefficient>
+                <DecayCoefficient CellType="Wall">0.01</DecayCoefficient>
+                <DecayCoefficient CellType="CM">0.01</DecayCoefficient>
+                <DecayCoefficient CellType="bm">0.01</DecayCoefficient>
+            </DiffusionData>
+            <SecretionData/>
+            <BoundaryConditions>
+                <Plane Axis="X">
+                    <ConstantDerivative PlanePosition="Min" Value="0.0"/>
+                    <ConstantDerivative PlanePosition="Max" Value="0.0"/>
+                </Plane>
+                <Plane Axis="Y">
+                    <ConstantDerivative PlanePosition="Min" Value="0.0"/>
+                    <ConstantDerivative PlanePosition="Max" Value="0.0"/>
+                </Plane>
+            </BoundaryConditions>
+        </DiffusionField>
+
+        <!-- WNT9B -->
+        <DiffusionField Name="WNT9B">
+            <DiffusionData>
+                <FieldName>WNT9B</FieldName>
+                <GlobalDiffusionConstant>5</GlobalDiffusionConstant>
+                <GlobalDecayConstant>1e-05</GlobalDecayConstant>
+
+                <DiffusionCoefficient CellType="Wall">25</DiffusionCoefficient>
+                <DiffusionCoefficient CellType="stroma">5</DiffusionCoefficient>
+                <DiffusionCoefficient CellType="bm">5</DiffusionCoefficient>
+                <DiffusionCoefficient CellType="CM">25</DiffusionCoefficient>
+                <DiffusionCoefficient CellType="npcells">25</DiffusionCoefficient>
+                <DiffusionCoefficient CellType="Medium">25</DiffusionCoefficient>
+
+                <DecayCoefficient CellType="Wall">0.0000000001</DecayCoefficient>
+                <DecayCoefficient CellType="CM">0.0000001</DecayCoefficient>
+                <DecayCoefficient CellType="bm">0.01</DecayCoefficient>
+                <DecayCoefficient CellType="stroma">0.1</DecayCoefficient>
+                <DecayCoefficient CellType="npcells">0.000000000000000001</DecayCoefficient>
+
+            </DiffusionData>
+            <SecretionData/>
+            <BoundaryConditions>
+                <Plane Axis="X">
+                    <ConstantDerivative PlanePosition="Min" Value="0.0"/>
+                    <ConstantDerivative PlanePosition="Max" Value="0.0"/>
+                </Plane>
+                <Plane Axis="Y">
+                    <ConstantDerivative PlanePosition="Min" Value="0.0"/>
+                    <ConstantDerivative PlanePosition="Max" Value="0.0"/>
+                </Plane>
+            </BoundaryConditions>
+        </DiffusionField>
+
+    </Steppable>
+
+</CompuCell3D>
